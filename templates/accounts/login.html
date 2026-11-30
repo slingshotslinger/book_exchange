@@ -1,34 +1,28 @@
 {% extends 'base.html' %}
-
-{% block title %}Login | Community Book Exchange Hub{% endblock %}
-
+{% block title %}Login | Book Exchange Hub{% endblock %}
 {% block content %}
-<div class="card form-card">
-    <h1 class="card-title">Sign In</h1>
-    <p class="subtitle" style="margin-bottom: 1rem;">Manage your book listings, requests, and avatar.</p>
-
-    <form method="post" data-validate="true" novalidate>
-        {% csrf_token %}
-        {% if form.non_field_errors %}
-            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
-        {% endif %}
-
-        {% for field in form %}
-            <div class="form-group">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% if field.errors %}
-                    <ul class="error-list">
-                        {% for error in field.errors %}
-                            <li>{{ error }}</li>
-                        {% endfor %}
-                    </ul>
-                {% endif %}
-            </div>
-        {% endfor %}
-
-        <button type="submit" class="btn btn-primary">Login</button>
-        <a href="{% url 'accounts:signup' %}" class="btn btn-secondary">Create an Account</a>
-    </form>
+<div class="section" style="display:flex; justify-content:center;">
+    <div class="card-single" style="width:100%; max-width:440px;">
+        <div style="text-align:center; margin-bottom:1.75rem;">
+            <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#60A5FA,#3B82F6);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">📚</div>
+            <h1 style="font-size:1.5rem; font-weight:800; color:var(--text); letter-spacing:-0.025em;">Welcome back</h1>
+            <p style="font-size:0.875rem; color:var(--text-muted); margin-top:0.3rem;">Sign in to browse the catalog and manage your requests</p>
+        </div>
+        <form method="post" data-validate="true" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="client-error">{{ error }}</div>{% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:0.25rem;">Sign In</button>
+        </form>
+        <p style="text-align:center; font-size:0.875rem; color:var(--text-muted); margin-top:1.25rem;">
+            Don't have an account? <a href="{% url 'accounts:signup' %}" style="color:var(--accent); font-weight:600;">Join the Hub</a>
+        </p>
+    </div>
 </div>
 {% endblock %}

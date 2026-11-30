@@ -1,19 +1,18 @@
 {% extends 'base.html' %}
-
-{% block title %}Delete Listing | Community Book Exchange Hub{% endblock %}
-
+{% block title %}Delete Listing | Book Exchange Hub{% endblock %}
 {% block content %}
-<div class="card form-card">
-    <h1 class="card-title">Confirm Listing Deletion</h1>
-    <p style="margin: 1rem 0;">
-        Are you sure you want to permanently remove <strong>{{ book.title }}</strong> by {{ book.author }}?
-    </p>
-    <form method="post">
-        {% csrf_token %}
-        <div class="card-actions">
-            <button type="submit" class="btn btn-danger">Yes, Delete Listing</button>
-            <a href="{% url 'books:book_detail' book.pk %}" class="btn btn-secondary">Cancel</a>
-        </div>
-    </form>
+<div class="section" style="display:flex; justify-content:center;">
+    <div class="card-single" style="max-width:520px; text-align:center;">
+        <div style="font-size:3.5rem; margin-bottom:1rem;">⚠️</div>
+        <h1 style="font-size:1.5rem; font-weight:800; color:var(--text); margin-bottom:0.5rem;">Delete Book Listing?</h1>
+        <p style="color:var(--text-muted); margin-bottom:1.5rem; line-height:1.6;">
+            You are about to permanently remove <strong style="color:var(--text);">{{ book.title }}</strong> by {{ book.author }}.<br>All borrow requests for this listing will also be removed. This cannot be undone.
+        </p>
+        <form method="post" style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-lg">Yes, Delete Listing</button>
+            <a href="{% url 'books:book_detail' book.pk %}" class="btn btn-secondary btn-lg">Cancel</a>
+        </form>
+    </div>
 </div>
 {% endblock %}

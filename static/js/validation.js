@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', function () {
     const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-    const maxFileSizeBytes = 2 * 1024 * 1024;
+    const maxFileSizeBytes = 2 * 1024 * 1024; // 2 MB
 
     function showFieldError(input, message) {
         clearFieldError(input);
@@ -13,48 +13,32 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function clearFieldError(input) {
         input.classList.remove('is-invalid');
-        input.parentNode.querySelectorAll('.client-error').forEach((el) => el.remove());
+        const existing = input.parentNode.querySelectorAll('.client-error');
+        existing.forEach((el) => el.remove());
     }
 
-    function isValidISBN(raw) {
-        const cleaned = raw.replace(/[-\s]/g, '').toUpperCase();
-        if (cleaned.length === 10 && /^\d{9}[\dX]$/.test(cleaned)) {
-            let sum = 0;
-            for (let i = 0; i < 10; i++) {
-                const digit = cleaned[i] === 'X' ? 10 : parseInt(cleaned[i], 10);
-                sum += digit * (10 - i);
-            }
-            return sum % 11 === 0;
-        }
-        if (cleaned.length === 13 && /^(978|979)\d{10}$/.test(cleaned)) {
-            let sum = 0;
-            for (let i = 0; i < 13; i++) {
-                sum += parseInt(cleaned[i], 10) * (i % 2 === 0 ? 1 : 3);
-            }
-            return sum % 10 === 0;
-        }
-        return false;
-    }
-
+    // Validate image upload inputs immediately on selection
     document.querySelectorAll('input[type="file"]').forEach(function (fileInput) {
         fileInput.addEventListener('change', function () {
             clearFieldError(fileInput);
             const file = fileInput.files[0];
             if (!file) return;
 
-            const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
+            const parts = file.name.split('.');
+            const ext = parts.length > 1 ? parts.pop().toLowerCase() : '';
             if (!allowedExtensions.includes(ext)) {
-                showFieldError(fileInput, 'Unsupported avatar format. Allowed: JPG, PNG, WEBP.');
+                showFieldError(fileInput, 'Unsupported image format. Allowed: JPG, PNG, WEBP.');
                 fileInput.value = '';
                 return;
             }
             if (file.size > maxFileSizeBytes) {
-                showFieldError(fileInput, 'Avatar file size must not exceed 2 MB.');
+                showFieldError(fileInput, 'Image file size must not exceed 2 MB.');
                 fileInput.value = '';
             }
         });
     });
 
+    // Client-side validation for workshop and proposal forms
     document.querySelectorAll('form[data-validate="true"]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
             let isValid = true;
@@ -68,15 +52,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     return;
                 }
 
-                if (input.name === 'isbn' && input.value.trim()) {
-                    if (!isValidISBN(input.value.trim())) {
-                        showFieldError(input, 'Enter a valid 10-digit or 13-digit ISBN.');
-                        isValid = false;
-                    }
-                }
-
                 if (input.type === 'email' && input.value.trim()) {
-                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) {
+                    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailPattern.test(input.value.trim())) {
                         showFieldError(input, 'Please enter a valid email address.');
                         isValid = false;
                     }
@@ -87,7 +65,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     const min = input.min !== '' ? parseFloat(input.min) : null;
                     const max = input.max !== '' ? parseFloat(input.max) : null;
                     if (isNaN(val) || (min !== null && val < min) || (max !== null && val > max)) {
-                        showFieldError(input, `Value must be between ${min ?? 1} and ${max ?? 'limit'}.`);
+                        showFieldError(input, `Value must be between ${min ?? 0} and ${max ?? 'limit'}.`);
                         isValid = false;
                     }
                 }
@@ -99,11 +77,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
 
-            const borrowInput = form.querySelector('input[name="borrow_date"]');
-            const returnInput = form.querySelector('input[name="return_date"]');
-            if (borrowInput && returnInput && borrowInput.value && returnInput.value) {
-                if (returnInput.value <= borrowInput.value) {
-                    showFieldError(returnInput, 'Return date must be after borrow date.');
+            // Logical time range check for workshop start_time and end_time
+            const startInput = form.querySelector('input[name="start_time"]');
+            const endInput = form.querySelector('input[name="end_time"]');
+            if (startInput && endInput && startInput.value && endInput.value) {
+                if (endInput.value <= startInput.value) {
+                    showFieldError(endInput, 'End time must be after start time.');
                     isValid = false;
                 }
             }
