@@ -1,48 +1,66 @@
 {% extends 'base.html' %}
-
-{% block title %}My Borrow Requests | Community Book Exchange Hub{% endblock %}
-
+{% block title %}My Requests | Book Exchange Hub{% endblock %}
 {% block content %}
-<div class="page-header">
-    <div>
-        <h1>My Borrow &amp; Exchange Requests</h1>
-        <p class="subtitle">Track inquiries you sent and requests received for your listed books</p>
+<div class="section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>My Borrow &amp; Exchange Requests</h1>
+                <p class="subtitle">Track inquiries you sent and requests received for your listed books</p>
+            </div>
+            <a href="{% url 'books:book_list' %}" class="btn btn-secondary">&larr; Back to Catalog</a>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px,1fr)); gap:1.25rem;">
+            <!-- Sent -->
+            <div class="card" style="flex-direction:column;">
+                <h2 style="font-size:1rem; font-weight:700; color:var(--text); margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid var(--border);">
+                    📤 Requests Sent
+                    <span style="font-weight:400; font-size:0.84rem; color:var(--text-muted);">({{ sent.count }})</span>
+                </h2>
+                {% if sent %}
+                    <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                        {% for req in sent %}
+                        <div style="padding:0.85rem; background:var(--bg-alt); border-radius:var(--radius); border:1px solid var(--border);">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; margin-bottom:0.4rem;">
+                                <a href="{% url 'books:book_detail' req.book.pk %}" style="font-weight:600; font-size:0.9rem; color:var(--text); text-decoration:none;">{{ req.book.title }}</a>
+                                <span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span>
+                            </div>
+                            <p style="font-size:0.8rem; color:var(--text-muted);">{{ req.requested_copies }} copy &bull; {{ req.borrow_date|date:"M d" }} → {{ req.return_date|date:"M d, Y" }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="font-size:0.9rem; color:var(--text-subtle); font-style:italic;">No requests sent yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- Received -->
+            <div class="card" style="flex-direction:column;">
+                <h2 style="font-size:1rem; font-weight:700; color:var(--text); margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid var(--border);">
+                    📥 Requests Received
+                    <span style="font-weight:400; font-size:0.84rem; color:var(--text-muted);">({{ received.count }})</span>
+                </h2>
+                {% if received %}
+                    <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                        {% for req in received %}
+                        <div style="padding:0.85rem; background:var(--bg-alt); border-radius:var(--radius); border:1px solid var(--border);">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; margin-bottom:0.4rem;">
+                                <div>
+                                    <span style="font-weight:600; font-size:0.9rem; color:var(--text);">{{ req.requester.username }}</span>
+                                    <span style="font-size:0.8rem; color:var(--text-muted);"> → <a href="{% url 'books:book_detail' req.book.pk %}" style="color:var(--accent);">{{ req.book.title }}</a></span>
+                                </div>
+                                <span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span>
+                            </div>
+                            <p style="font-size:0.8rem; color:var(--text-muted);">{{ req.requested_copies }} copy &bull; {{ req.borrow_date|date:"M d" }} → {{ req.return_date|date:"M d, Y" }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="font-size:0.9rem; color:var(--text-subtle); font-style:italic;">No requests received yet.</p>
+                {% endif %}
+            </div>
+        </div>
     </div>
-    <a href="{% url 'books:book_list' %}" class="btn btn-secondary">Back to Catalog</a>
-</div>
-
-<div class="card">
-    <h2 class="card-title">Requests Sent ({{ sent.count }})</h2>
-    {% if sent %}
-        <ul class="meta-list">
-            {% for req in sent %}
-                <li style="padding: 0.6rem 0; border-bottom: 1px solid var(--border-light);">
-                    <strong><a href="{% url 'books:book_detail' req.book.pk %}">{{ req.book.title }}</a></strong>
-                    &mdash; {{ req.requested_copies }} copy/copies ({{ req.borrow_date|date:"M d" }} to {{ req.return_date|date:"M d, Y" }})
-                    <span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p class="subtitle">You have not sent any borrow requests yet.</p>
-    {% endif %}
-</div>
-
-<div class="card">
-    <h2 class="card-title">Requests Received ({{ received.count }})</h2>
-    {% if received %}
-        <ul class="meta-list">
-            {% for req in received %}
-                <li style="padding: 0.6rem 0; border-bottom: 1px solid var(--border-light);">
-                    <strong>{{ req.requester.username }}</strong> ({{ req.requester_email }}) requested
-                    <strong><a href="{% url 'books:book_detail' req.book.pk %}">{{ req.book.title }}</a></strong>
-                    &mdash; {{ req.requested_copies }} copy/copies ({{ req.borrow_date|date:"M d" }} to {{ req.return_date|date:"M d, Y" }})
-                    <span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p class="subtitle">No borrow requests received for your books yet.</p>
-    {% endif %}
 </div>
 {% endblock %}
