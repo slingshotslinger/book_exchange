@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}My Borrow Requests | Community Book Exchange Hub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Borrow &amp; Exchange Requests</h1>
+        <p class="subtitle">Track inquiries you sent and requests received for your listed books</p>
+    </div>
+    <a href="{% url 'books:book_list' %}" class="btn btn-secondary">Back to Catalog</a>
+</div>
+
+<div class="card">
+    <h2 class="card-title">Requests Sent ({{ sent.count }})</h2>
+    {% if sent %}
+        <ul class="meta-list">
+            {% for req in sent %}
+                <li style="padding: 0.6rem 0; border-bottom: 1px solid var(--border-light);">
+                    <strong><a href="{% url 'books:book_detail' req.book.pk %}">{{ req.book.title }}</a></strong>
+                    &mdash; {{ req.requested_copies }} copy/copies ({{ req.borrow_date|date:"M d" }} to {{ req.return_date|date:"M d, Y" }})
+                    <span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="subtitle">You have not sent any borrow requests yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2 class="card-title">Requests Received ({{ received.count }})</h2>
+    {% if received %}
+        <ul class="meta-list">
+            {% for req in received %}
+                <li style="padding: 0.6rem 0; border-bottom: 1px solid var(--border-light);">
+                    <strong>{{ req.requester.username }}</strong> ({{ req.requester_email }}) requested
+                    <strong><a href="{% url 'books:book_detail' req.book.pk %}">{{ req.book.title }}</a></strong>
+                    &mdash; {{ req.requested_copies }} copy/copies ({{ req.borrow_date|date:"M d" }} to {{ req.return_date|date:"M d, Y" }})
+                    <span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="subtitle">No borrow requests received for your books yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
