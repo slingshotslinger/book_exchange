@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: book-exchange-hub
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn book_exchange.wsgi:application"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: PYTHON_VERSION
+        value: "3.12.5"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: book-exchange-db
+          property: connectionString
+      - key: CLOUDINARY_URL
+        sync: false
+
+databases:
+  - name: book-exchange-db
+    plan: free
