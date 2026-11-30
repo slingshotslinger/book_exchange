@@ -33,7 +33,13 @@ def signup_view(request):
     else:
         form = SignupForm()
 
-    return render(request, 'accounts/signup.html', {'form': form})
+    feature_points = [
+        'List your textbooks',
+        'Borrow from neighbours',
+        'Upload profile avatar',
+        'Track all requests',
+    ]
+    return render(request, 'accounts/signup.html', {'form': form, 'feature_points': feature_points})
 
 
 class HubLoginView(LoginView):
