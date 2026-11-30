@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} | Community Book Exchange Hub{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem;">
+        <h1 class="card-title" style="font-size: 1.5rem;">{{ book.title }}</h1>
+        <span class="badge badge-{{ book.availability_status }}">{{ book.get_availability_status_display }}</span>
+    </div>
+
+    <ul class="meta-list" style="font-size: 0.96rem;">
+        <li><strong>Author:</strong> {{ book.author }}</li>
+        <li><strong>ISBN:</strong> {{ book.isbn }}</li>
+        <li><strong>Edition:</strong> {{ book.edition }}</li>
+        <li><strong>Copies Available:</strong> {{ book.copy_count }}</li>
+        <li><strong>Category:</strong> {{ book.get_category_display }}</li>
+        <li><strong>Owner:</strong> {{ book.owner.username }}{% if book.owner.profile.room_number %} ({{ book.owner.profile.room_number }}){% endif %}</li>
+    </ul>
+
+    {% if book.description %}
+        <div style="margin: 1rem 0; padding-top: 1rem; border-top: 1px solid var(--border-light);">
+            <h2 style="font-size: 1.02rem; margin-bottom: 0.4rem; color: var(--primary);">Notes</h2>
+            <p>{{ book.description|linebreaksbr }}</p>
+        </div>
+    {% endif %}
+
+    {% if user.is_authenticated and user == book.owner %}
+        <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
+            <form method="post" action="{% url 'books:book_update_availability' book.pk %}" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                {% csrf_token %}
+                <label for="id_availability_status" style="margin-bottom: 0;">Quick Availability:</label>
+                <select name="availability_status" id="id_availability_status" class="form-control" style="width: auto;">
+                    {% for value, label in book.AVAILABILITY_CHOICES %}
+                        <option value="{{ value }}" {% if book.availability_status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+            </form>
+        </div>
+    {% endif %}
+
+    <div class="card-actions">
+        <a href="{% url 'books:book_list' %}" class="btn btn-secondary">&larr; Back to Catalog</a>
+        {% if user.is_authenticated and user == book.owner %}
+            <a href="{% url 'books:book_update' book.pk %}" class="btn btn-primary">Edit Listing</a>
+            <a href="{% url 'books:book_delete' book.pk %}" class="btn btn-danger">Delete Listing</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if borrow_form %}
+<div class="card form-card" style="margin-top: 1.5rem;">
+    <h2 class="card-title">Request to Borrow / Exchange</h2>
+    <p class="subtitle" style="margin-bottom: 1rem;">Send a validated borrowing inquiry to {{ book.owner.username }}.</p>
+
+    <form method="post" data-validate="true" novalidate>
+        {% csrf_token %}
+        {% if borrow_form.non_field_errors %}
+            <div class="alert alert-danger">{{ borrow_form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in borrow_form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <ul class="error-list">
+                        {% for error in field.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary">Submit Borrow Request</button>
+    </form>
+</div>
+{% elif not user.is_authenticated %}
+<div class="card form-card" style="margin-top: 1.5rem;">
+    <p><a href="{% url 'accounts:login' %}">Sign in</a> to submit a borrow or exchange request for this book.</p>
+</div>
+{% endif %}
+{% endblock %}

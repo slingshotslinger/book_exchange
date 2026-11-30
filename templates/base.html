@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Community Book Exchange Hub{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="{% url 'books:book_list' %}" class="brand">Community Library &amp; Book Exchange</a>
+            <nav class="nav-links">
+                <a href="{% url 'books:book_list' %}">Book Catalog</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'books:book_create' %}">+ List Book</a>
+                    <a href="{% url 'books:my_requests' %}">My Requests</a>
+                    <a href="{% url 'accounts:profile' %}">
+                        {% if user.profile.avatar %}
+                            <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" class="nav-avatar">
+                        {% endif %}
+                        {{ user.username }}
+                    </a>
+                    <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-link-nav">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Login</a>
+                    <a href="{% url 'accounts:signup' %}">Sign Up</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            Postgraduate Housing Complex &mdash; Academic Book &amp; Study Resource Exchange Hub
+        </div>
+    </footer>
+
+    <script src="{% static 'js/validation.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | Community Book Exchange Hub{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <h1 class="card-title">Sign In</h1>
+    <p class="subtitle" style="margin-bottom: 1rem;">Manage your book listings, requests, and avatar.</p>
+
+    <form method="post" data-validate="true" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <ul class="error-list">
+                        {% for error in field.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary">Login</button>
+        <a href="{% url 'accounts:signup' %}" class="btn btn-secondary">Create an Account</a>
+    </form>
+</div>
+{% endblock %}
